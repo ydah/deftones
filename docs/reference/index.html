@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reference Guide | deftones</title>
+  <meta name="description" content="Connect oscillators and effects, schedule notes and render audio offline or through PortAudio.">
+  <link rel="icon" href="../gem.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <nav aria-label="Project">
+    <a class="brand" href="../"><img src="../gem.svg" width="36" height="36" alt="">deftones</a>
+    <a href="https://github.com/ydah/deftones">GitHub <span aria-hidden="true">↗</span></a>
+  </nav>
+</header>
+<main class="manual">
+  <aside><details open><summary>On this page</summary>
+<a href="#quick-start">Quick Start</a>
+<a class="sub" href="#quick-start-1">Offline synth render</a>
+<a class="sub" href="#quick-start-2">Transport + sequence</a>
+<a class="sub" href="#quick-start-3">Sample playback</a>
+<a class="sub" href="#quick-start-4">Buffer collections and MIDI output</a>
+<a class="sub" href="#quick-start-5">Realtime context and live input</a>
+<a class="sub" href="#quick-start-6">Compatibility helpers</a>
+<a class="sub" href="#quick-start-7">Synced sources and modulation effects</a>
+<a href="#main-api-surface">Main API Surface</a>
+<a class="sub" href="#main-api-surface-1">Core and globals</a>
+<a class="sub" href="#main-api-surface-2">Sources</a>
+<a class="sub" href="#main-api-surface-3">Instruments</a>
+<a class="sub" href="#main-api-surface-4">Effects and Dynamics</a>
+<a class="sub" href="#main-api-surface-5">Scheduling</a>
+<a class="sub" href="#main-api-surface-6">Analysis and Utilities</a>
+<a href="#examples">Examples</a>
+<a href="#notes">Notes</a>
+</details></aside>
+  <article>
+    <h1>Reference Guide</h1>
+    <p>Examples and options from the <a href="https://github.com/ydah/deftones#readme">deftones README on main</a>. Check the <a href="https://rubygems.org/gems/deftones">published version</a> for release availability.</p>
+<h2 id="quick-start">Quick Start</h2>
+<h3 id="quick-start-1">Offline synth render</h3>
+<pre><code class="language-ruby">require &quot;deftones&quot;
+
+Deftones.render_to_file(&quot;output.wav&quot;, duration: 1.0) do |context|
+  synth = Deftones::Synth.new(context: context, type: :sawtooth).to_output
+  synth.play(&quot;C4&quot;, duration: &quot;8n&quot;, at: 0.0)
+  synth.play(&quot;E4&quot;, duration: &quot;8n&quot;, at: &quot;4n&quot;)
+  synth.play(&quot;G4&quot;, duration: &quot;8n&quot;, at: &quot;2n&quot;)
+end
+
+Deftones.render_to_file(&quot;output.mp3&quot;, duration: 1.0) do |context|
+  Deftones::Synth.new(context: context).to_output.play(&quot;A4&quot;, duration: &quot;4n&quot;)
+end
+</code></pre>
+<h3 id="quick-start-2">Transport + sequence</h3>
+<pre><code class="language-ruby">require &quot;deftones&quot;
+
+context = Deftones::OfflineContext.new(duration: 1.0)
+synth = Deftones::MonoSynth.new(context: context).to_output
+
+Deftones.transport.bpm = 120
+Deftones::Sequence.new(notes: [&quot;C4&quot;, &quot;E4&quot;, &quot;G4&quot;, &quot;B4&quot;], subdivision: &quot;8n&quot;, loop: false) do |time, note|
+  synth.play(note, duration: &quot;16n&quot;, at: time)
+end.start(0)
+
+context.render.save(&quot;sequence.wav&quot;)
+</code></pre>
+<h3 id="quick-start-3">Sample playback</h3>
+<pre><code class="language-ruby">require &quot;deftones&quot;
+
+context = Deftones::OfflineContext.new(duration: 0.5)
+player = Deftones::Player.new(buffer: &quot;kick.wav&quot;, context: context)
+player &gt;&gt; context.output
+player.start(0.0)
+context.render.save(&quot;player.wav&quot;)
+</code></pre>
+<h3 id="quick-start-4">Buffer collections and MIDI output</h3>
+<pre><code class="language-ruby">require &quot;deftones&quot;
+
+buffers = Deftones::Buffers.new(kick: &quot;kick.wav&quot;, snare: &quot;snare.ogg&quot;)
+Deftones::Midi.note_on(&quot;C4&quot;, velocity: 100, device: &quot;IAC Driver Bus 1&quot;)
+</code></pre>
+<h3 id="quick-start-5">Realtime context and live input</h3>
+<pre><code class="language-ruby">require &quot;deftones&quot;
+
+mic = Deftones::UserMedia.new(live: true).to_output.start
+sleep 2
+mic.stop
+</code></pre>
+<h3 id="quick-start-6">Compatibility helpers</h3>
+<pre><code class="language-ruby">require &quot;deftones&quot;
+
+Deftones.start(use_realtime: false)
+Deftones.destination.volume.value = -6
+
+clock = Deftones::Clock.new(frequency: 2)
+time = Deftones.time(&quot;4n&quot;)
+freq = Deftones.frequency(&quot;A4&quot;)
+
+puts [clock.nextTickTime(0.25), time.to_seconds, freq.to_hz].inspect
+</code></pre>
+<h3 id="quick-start-7">Synced sources and modulation effects</h3>
+<pre><code class="language-ruby">require &quot;deftones&quot;
+
+context = Deftones::OfflineContext.new(duration: 0.6, sample_rate: 100)
+source = Deftones::Oscillator.new(frequency: 5, context: context).sync
+effect = Deftones::Tremolo.new(frequency: 5, depth: 1.0, context: context).sync
+
+Deftones.transport.bpm = 120
+source &gt;&gt; effect &gt;&gt; context.output
+source.start(&quot;8n&quot;)
+effect.start(&quot;8n&quot;)
+source.stop(&quot;4n&quot;)
+effect.stop(&quot;4n&quot;)
+
+context.render.save(&quot;synced.wav&quot;)
+</code></pre>
+<h2 id="main-api-surface">Main API Surface</h2>
+<h3 id="main-api-surface-1">Core and globals</h3>
+<p><code>Context</code>, <code>OfflineContext</code>, <code>BaseContext</code>, <code>AudioNode</code>, <code>ToneAudioNode</code>, <code>Gain</code>, <code>Param</code>, <code>Signal</code>, <code>SyncedSignal</code>, <code>Emitter</code>, <code>Clock</code>, <code>Delay</code>, <code>Destination</code>, <code>Draw</code>, <code>Listener</code></p>
+<p>Top-level helpers include <code>start</code>, <code>loaded</code>, <code>supported</code>, <code>getContext</code>, <code>setContext</code>, <code>getDestination</code>, <code>getDraw</code>, <code>getListener</code>, <code>getTransport</code>, <code>connect</code>, <code>disconnect</code>, <code>connectSeries</code>, <code>connectSignal</code>, <code>fanIn</code>, <code>dbToGain</code>, <code>gainToDb</code>, <code>intervalToFrequencyRatio</code>, <code>frequency</code>, <code>midi</code>, <code>time</code>, <code>ticks</code>, and <code>transportTime</code>.</p>
+<p>Every <code>AudioNode</code> also exposes shared helpers such as <code>toDestination</code>, <code>toMaster</code>, <code>toSeconds</code>, <code>toTicks</code>, <code>toFrequency</code>, <code>toMidi</code>, <code>set</code>, <code>get</code>, and <code>toString</code>.</p>
+<p><code>Signal</code> and <code>Param</code> expose automation helpers including <code>setValueCurveAtTime</code>, <code>setTargetAtTime</code>, <code>linearRampToValueAtTime</code>, <code>exponentialRampToValueAtTime</code>, <code>cancelAndHoldAtTime</code>, <code>targetRampTo</code>, and <code>getValueAtTime</code>.</p>
+<h3 id="main-api-surface-2">Sources</h3>
+<p><code>Oscillator</code>, <code>Noise</code>, <code>UserMedia</code>, <code>PulseOscillator</code>, <code>FMOscillator</code>, <code>AMOscillator</code>, <code>FatOscillator</code>, <code>PWMOscillator</code>, <code>OmniOscillator</code>, <code>Player</code>, <code>Players</code>, <code>GrainPlayer</code>, <code>ToneBufferSource</code>, <code>ToneOscillatorNode</code></p>
+<h3 id="main-api-surface-3">Instruments</h3>
+<p><code>Synth</code>, <code>MonoSynth</code>, <code>FMSynth</code>, <code>AMSynth</code>, <code>DuoSynth</code>, <code>NoiseSynth</code>, <code>PluckSynth</code>, <code>MembraneSynth</code>, <code>MetalSynth</code>, <code>PolySynth</code>, <code>Sampler</code></p>
+<p>Common helpers include <code>volume</code>, <code>mute</code>, <code>set</code>, <code>get</code>, <code>triggerAttack</code>, <code>triggerRelease</code>, and <code>triggerAttackRelease</code>.</p>
+<h3 id="main-api-surface-4">Effects and Dynamics</h3>
+<p><code>Distortion</code>, <code>BitCrusher</code>, <code>Chebyshev</code>, <code>FeedbackDelay</code>, <code>PingPongDelay</code>, <code>Reverb</code>, <code>Freeverb</code>, <code>JCReverb</code>, <code>Chorus</code>, <code>Phaser</code>, <code>Tremolo</code>, <code>Vibrato</code>, <code>AutoFilter</code>, <code>AutoPanner</code>, <code>AutoWah</code>, <code>FrequencyShifter</code>, <code>PitchShift</code>, <code>StereoWidener</code>, <code>Filter</code>, <code>EQ3</code>, <code>Compressor</code>, <code>Limiter</code>, <code>Gate</code></p>
+<p>LFO-based effects also support <code>start</code>, <code>stop</code>, <code>restart</code>, <code>state</code>, <code>sync</code>, and <code>unsync</code>.</p>
+<h3 id="main-api-surface-5">Scheduling</h3>
+<p><code>Transport</code>, <code>ToneEvent</code>, <code>Loop</code>, <code>Part</code>, <code>Sequence</code>, <code>Pattern</code></p>
+<h3 id="main-api-surface-6">Analysis and Utilities</h3>
+<p><code>Analyser</code>, <code>Meter</code>, <code>FFT</code>, <code>Waveform</code>, <code>DCMeter</code>, <code>Volume</code>, <code>Panner</code>, <code>Panner3D</code>, <code>PanVol</code>, <code>Solo</code>, <code>Channel</code>, <code>CrossFade</code>, <code>Merge</code>, <code>Split</code>, <code>Param</code>, <code>Buffer</code>, <code>Buffers</code>, <code>ToneAudioBuffer</code>, <code>ToneAudioBuffers</code>, <code>Recorder</code>, <code>Note</code>, <code>Frequency</code>, <code>Time</code>, <code>Ticks</code>, <code>TransportTime</code>, <code>Midi</code></p>
+<p>Alias constants matching the docs are also available: <code>FrequencyClass</code>, <code>MidiClass</code>, <code>TimeClass</code>, <code>TicksClass</code>, and <code>TransportTimeClass</code>.</p>
+<h2 id="examples">Examples</h2>
+<p>Runnable examples live in <a href="https://github.com/ydah/deftones/blob/main/examples"><code>examples/</code></a>.</p>
+<p>Release history lives in <a href="https://github.com/ydah/deftones/blob/main/CHANGELOG.md"><code>CHANGELOG.md</code></a>.</p>
+<h2 id="notes">Notes</h2>
+<ul>
+<li>Offline rendering is the most stable path and is fully covered by specs.</li>
+<li>The default realtime context starts lazily when you connect to output.</li>
+<li>Realtime output and <code>UserMedia.new(live: true)</code> use the <code>portaudio</code> gem when available.</li>
+<li>WAV I/O uses the <code>wavify</code> gem, and MP3/OGG loading falls back to <code>ffmpeg</code> when installed.</li>
+<li><code>render_to_file</code> and <code>Buffer#save</code> can export WAV, MP3, and OGG when an encoder backend is installed.</li>
+<li>MIDI device discovery and I/O wrappers use <code>unimidi</code> when available.</li>
+<li>Unit-style classes map to Ruby wrappers where possible; <code>Frequency</code>, <code>Time</code>, <code>Ticks</code>, and <code>TransportTime</code> are available directly, while <code>Midi</code> also keeps device I/O class methods.</li>
+<li>Unit wrappers expose conversion helpers such as <code>toNotation</code>, <code>toMilliseconds</code>, <code>toSamples</code>, <code>transpose</code>, <code>harmonize</code>, <code>quantize</code>, <code>dispose</code>, and <code>toString</code>.</li>
+</ul>
+  </article>
+</main>
+<footer>
+  <a href="https://rubygems.org/gems/deftones">RubyGems</a>
+  <a href="https://github.com/ydah/deftones#readme">README</a>
+  <a href="https://github.com/ydah/deftones/issues">Issues</a>
+</footer>
+</body>
+</html>

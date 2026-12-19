@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Build a synth in Ruby | deftones</title>
+  <meta name="description" content="Connect oscillators and effects, schedule notes and render audio offline or through PortAudio.">
+  <link rel="icon" href="./gem.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<header>
+  <nav aria-label="Project">
+    <a class="brand" href="./"><img src="./gem.svg" width="36" height="36" alt="">deftones</a>
+    <a href="./reference/">Reference Guide</a><a href="https://github.com/ydah/deftones">GitHub <span aria-hidden="true">↗</span></a>
+  </nav>
+</header>
+<main>
+  <div class="intro">
+    <h1>Build a synth in Ruby</h1>
+    <p>Connect oscillators and effects, schedule notes and render audio offline or through PortAudio.</p>
+    <div class="actions">
+      <a class="primary" href="#start">Get started <span aria-hidden="true">→</span></a>
+      <a href="./reference/">Reference Guide</a>
+    </div>
+  </div>
+  <div class="start" id="start">
+    <section>
+      <h2>Quick start</h2>
+      <p>Install from RubyGems with Ruby ≥ 3.1.0.</p>
+      <pre><code>gem install deftones</code></pre>
+      <a href="https://github.com/ydah/deftones#installation">Installation on GitHub</a>
+      <a href="https://rubygems.org/gems/deftones">Releases on RubyGems</a>
+    </section>
+    <section class="example">
+      <h2>Example <small>Ruby</small></h2>
+      <pre tabindex="0"><code>require "deftones"
+
+Deftones.render_to_file("output.wav", duration: 1.0) do |context|
+  synth = Deftones::Synth.new(context: context, type: :sawtooth).to_output
+  synth.play("C4", duration: "8n", at: 0.0)
+  synth.play("E4", duration: "8n", at: "4n")
+  synth.play("G4", duration: "8n", at: "2n")
+end
+
+Deftones.render_to_file("output.mp3", duration: 1.0) do |context|
+  Deftones::Synth.new(context: context).to_output.play("A4", duration: "4n")
+end</code></pre>
+      <a href="https://github.com/ydah/deftones#quick-start">View example on main <span aria-hidden="true">↗</span></a>
+    </section>
+  </div>
+</main>
+<footer>
+  <a href="https://rubygems.org/gems/deftones">RubyGems</a>
+  <a href="https://github.com/ydah/deftones#readme">README</a>
+  <a href="https://github.com/ydah/deftones/issues">Issues</a>
+</footer>
+</body>
+</html>
