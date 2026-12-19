@@ -1,9 +1,27 @@
+<div align="center">
+
 # Deftones
 
-[![CI](https://github.com/ydah/deftones/actions/workflows/main.yml/badge.svg)](https://github.com/ydah/deftones/actions/workflows/main.yml)
-[![Gem Version](https://img.shields.io/gem/v/deftones.svg)](https://rubygems.org/gems/deftones)
-[![Required Ruby](https://img.shields.io/gem/ruby-version/deftones.svg)](https://rubygems.org/gems/deftones)
-[![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE.txt)
+<p align="center">
+  <a href="https://rubygems.org/gems/deftones"><img src="https://img.shields.io/gem/v/deftones?style=flat-square&amp;label=gem&amp;color=319e8c&amp;logo=rubygems&amp;logoColor=white" alt="RubyGems version"></a>
+  <a href="https://rubygems.org/gems/deftones"><img src="https://img.shields.io/gem/dt/deftones?style=flat-square&amp;label=downloads&amp;color=4d69af" alt="Total RubyGems downloads"></a>
+  <a href="deftones.gemspec"><img src="https://img.shields.io/badge/Ruby-3.1%2B-cc342d?style=flat-square&amp;logo=ruby&amp;logoColor=white" alt="Ruby &gt;= 3.1.0"></a>
+  <a href="https://github.com/ydah/deftones/actions/workflows/main.yml"><img src="https://img.shields.io/github/actions/workflow/status/ydah/deftones/main.yml?style=flat-square&amp;branch=main&amp;label=CI" alt="CI status"></a>
+  <a href="LICENSE.txt"><img src="https://img.shields.io/badge/license-MIT-356aa0?style=flat-square" alt="MIT license"></a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/ydah/deftones/actions/workflows/codeql.yml"><img src="https://img.shields.io/github/actions/workflow/status/ydah/deftones/codeql.yml?style=flat-square&amp;branch=main&amp;label=CodeQL" alt="CodeQL status"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/changelog-history-626b80?style=flat-square" alt="Changelog"></a>
+  <a href="https://github.com/ydah/deftones/issues"><img src="https://img.shields.io/github/issues/ydah/deftones?style=flat-square&amp;label=issues" alt="Open issues"></a>
+  <a href="https://rubygems.org/gems/deftones"><img src="https://img.shields.io/gem/ruby-version/deftones.svg" alt="Required Ruby"></a>
+</p>
+
+<p align="center">
+  <a href="#features">Features</a> · <a href="#installation">Installation</a> · <a href="#quick-start">Quick Start</a> · <a href="#examples">Examples</a> · <a href="#license">License</a>
+</p>
+
+</div>
 
 Deftones is a Ruby audio synthesis library with a flexible node graph, oscillator and synth variants, effects, transport/event scheduling, sample playback, analysis utilities, offline rendering, and an optional PortAudio-backed realtime context.
 
