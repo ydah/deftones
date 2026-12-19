@@ -36,7 +36,7 @@ jobs:
         run: ruby -e 'require "deftones"; puts Deftones.version'
 
       - name: Upload gem artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: deftones-gem
           path: pkg/*.gem
